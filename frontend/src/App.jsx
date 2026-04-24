@@ -44,21 +44,21 @@ function HierarchyCard({ hierarchy }) {
   const [rootKey, rootBranch] = Object.entries(hierarchy.tree || {})[0] || [];
 
   return (
-    <article className="panel hierarchy-card">
-      <div className="panel-header">
+    <article className="result-card">
+      <div className="card-head">
         <div>
-          <p className="eyebrow">Hierarchy</p>
+          <p className="section-label">Hierarchy</p>
           <h3>{hierarchy.root}</h3>
         </div>
-        <span className={`badge ${isCycle ? "danger" : "success"}`}>
+        <span className={`status-chip ${isCycle ? "danger" : "success"}`}>
           {isCycle ? "Cycle detected" : `Depth ${hierarchy.depth}`}
         </span>
       </div>
 
       {isCycle ? (
-        <p className="muted">This group contains a cycle, so no tree is shown.</p>
+        <p className="subtle-text">This group contains a cycle, so no tree is shown.</p>
       ) : (
-        <div className="tree-wrapper">
+        <div className="tree-frame">
           <ul className="tree-root">{renderTreeNodes(rootKey, rootBranch)}</ul>
         </div>
       )}
@@ -113,175 +113,221 @@ export default function App() {
 
   return (
     <div className="app-shell">
-      <div className="background-orb orb-one" />
-      <div className="background-orb orb-two" />
+      <header className="topbar">
+        <div className="topbar-title">Hierarchy Viewer</div>
+        <nav className="topbar-nav">
+          <span className="nav-link active">Dashboard</span>
+          <span className="nav-link">Documentation</span>
+          <span className="icon-badge">?</span>
+          <span className="icon-badge">⚙</span>
+          <span className="icon-badge">A</span>
+        </nav>
+      </header>
 
-      <main className="layout">
-        <section className="hero panel">
-          <p className="eyebrow">SRM Full Stack Engineering Challenge</p>
-          <h1>BFHL Hierarchy Viewer</h1>
-          <p className="hero-copy">
-            Enter edge data, connect the UI to your backend, and view trees,
-            cycles, invalid entries, duplicate edges, and the JSON response.
-          </p>
-        </section>
+      <aside className="sidebar">
+        <p className="sidebar-label">Navigation</p>
+        <div className="sidebar-link active">Overview</div>
+        <div className="sidebar-link">Hierarchy Tree</div>
+        <div className="sidebar-link">Raw JSON</div>
+        <div className="sidebar-link">Export Logs</div>
+      </aside>
 
-        <section className="panel">
-          <form onSubmit={handleSubmit} className="form-grid">
-            <label className="field">
-              <span>Backend Base URL</span>
-              <input
-                type="url"
-                value={baseUrl}
-                onChange={(event) => setBaseUrl(event.target.value)}
-                placeholder="https://your-backend.onrender.com"
-                required
-              />
-            </label>
+      <main className="dashboard">
+        <section className="hero-row">
+          <div>
+            <h1>BFHL Hierarchy Viewer</h1>
+            <p className="subtle-text">
+              Enter edge data, connect the UI to your backend, and inspect the
+              returned trees, cycles, duplicates, and summary values.
+            </p>
+          </div>
 
-            <label className="field">
-              <span>Edge Input</span>
-              <textarea
-                value={input}
-                onChange={(event) => setInput(event.target.value)}
-                rows={12}
-                placeholder="Enter edges separated by commas or new lines"
-              />
-            </label>
-
-            <div className="form-footer">
-              <div className="input-hint">
-                <span className="badge neutral">{edges.length} parsed items</span>
-                <span className="muted">
-                  Supports comma-separated or newline-separated input.
-                </span>
+          {result ? (
+            <div className="identity-compact">
+              <div className="identity-icon">ID</div>
+              <div>
+                <p className="section-label">Academic ID</p>
+                <strong>{result.user_id}</strong>
               </div>
-              <button type="submit" disabled={loading}>
-                {loading ? "Processing..." : "Submit"}
-              </button>
             </div>
-          </form>
+          ) : null}
         </section>
 
-        {error ? (
-          <section className="panel error-panel">
-            <h2>Request Error</h2>
-            <p>{error}</p>
-          </section>
-        ) : null}
+        <div className="content-grid">
+          <div className="left-column">
+            <section className="config-card">
+              <div className="config-body">
+                <h2>Configuration</h2>
 
-        {result ? (
-          <>
-            <section className="grid two-col">
-              <article className="panel">
-                <p className="eyebrow">Identity</p>
-                <div className="stack">
+                <form onSubmit={handleSubmit} className="form-layout">
+                  <label className="field">
+                    <span>Backend Base URL</span>
+                    <input
+                      type="url"
+                      value={baseUrl}
+                      onChange={(event) => setBaseUrl(event.target.value)}
+                      placeholder="https://your-backend.onrender.com"
+                      required
+                    />
+                  </label>
+
+                  <label className="field">
+                    <span>Edge Input</span>
+                    <textarea
+                      value={input}
+                      onChange={(event) => setInput(event.target.value)}
+                      rows={10}
+                      placeholder="A->B, A->C, B->D"
+                    />
+                  </label>
+
+                  <div className="config-footer">
+                    <div className="parsed-box">
+                      <span className="parsed-icon">#</span>
+                      <span>{edges.length} parsed items</span>
+                    </div>
+                    <button type="submit" disabled={loading}>
+                      {loading ? "Processing..." : "Submit"}
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </section>
+
+            {result ? (
+              <section className="metrics-grid">
+                <article className="metric-card">
+                  <p className="section-label">Valid Trees</p>
+                  <strong>{result.summary.total_trees}</strong>
+                </article>
+                <article className="metric-card">
+                  <p className="section-label">Cycles</p>
+                  <strong>{result.summary.total_cycles}</strong>
+                </article>
+                <article className="metric-card alert">
+                  <p className="section-label">Largest Root</p>
+                  <strong>{result.summary.largest_tree_root || "-"}</strong>
+                </article>
+                <article className="metric-card">
+                  <p className="section-label">Groups</p>
+                  <strong>{result.hierarchies.length}</strong>
+                </article>
+              </section>
+            ) : null}
+
+            {result ? (
+              <section className="info-card">
+                <div className="card-head">
                   <div>
-                    <span className="meta-label">User ID</span>
+                    <p className="section-label">Identity</p>
+                    <h3>Response Details</h3>
+                  </div>
+                </div>
+                <div className="identity-grid">
+                  <div>
+                    <span className="data-label">User ID</span>
                     <strong>{result.user_id}</strong>
                   </div>
                   <div>
-                    <span className="meta-label">Email</span>
+                    <span className="data-label">Email</span>
                     <strong>{result.email_id}</strong>
                   </div>
                   <div>
-                    <span className="meta-label">Roll Number</span>
+                    <span className="data-label">Roll Number</span>
                     <strong>{result.college_roll_number}</strong>
                   </div>
                 </div>
-              </article>
+              </section>
+            ) : null}
+          </div>
 
-              <article className="panel">
-                <p className="eyebrow">Summary</p>
-                <div className="summary-grid">
-                  <div className="summary-card">
-                    <span className="meta-label">Valid Trees</span>
-                    <strong>{result.summary.total_trees}</strong>
-                  </div>
-                  <div className="summary-card">
-                    <span className="meta-label">Cycles</span>
-                    <strong>{result.summary.total_cycles}</strong>
-                  </div>
-                  <div className="summary-card">
-                    <span className="meta-label">Largest Root</span>
-                    <strong>{result.summary.largest_tree_root || "-"}</strong>
-                  </div>
-                </div>
-              </article>
-            </section>
+          <div className="right-column">
+            {error ? (
+              <section className="error-card">
+                <h2>Request Error</h2>
+                <p>{error}</p>
+              </section>
+            ) : null}
 
-            <section className="grid two-col">
-              <article className="panel">
-                <div className="panel-header">
-                  <div>
-                    <p className="eyebrow">Invalid Entries</p>
-                    <h3>{result.invalid_entries.length}</h3>
+            {result ? (
+              <>
+                <section className="info-card">
+                  <div className="card-head">
+                    <div>
+                      <p className="section-label">Visual Hierarchy</p>
+                      <h2>Hierarchy Groups</h2>
+                    </div>
                   </div>
-                </div>
-                <div className="token-list">
-                  {result.invalid_entries.length > 0 ? (
-                    result.invalid_entries.map((entry, index) => (
-                      <span className="badge warning" key={`${entry}-${index}`}>
-                        {entry === "" ? "(empty string)" : entry}
-                      </span>
-                    ))
-                  ) : (
-                    <p className="muted">No invalid entries detected.</p>
-                  )}
-                </div>
-              </article>
-
-              <article className="panel">
-                <div className="panel-header">
-                  <div>
-                    <p className="eyebrow">Duplicate Edges</p>
-                    <h3>{result.duplicate_edges.length}</h3>
+                  <div className="hierarchy-list">
+                    {result.hierarchies.map((hierarchy, index) => (
+                      <HierarchyCard
+                        key={`${hierarchy.root}-${index}`}
+                        hierarchy={hierarchy}
+                      />
+                    ))}
                   </div>
-                </div>
-                <div className="token-list">
-                  {result.duplicate_edges.length > 0 ? (
-                    result.duplicate_edges.map((entry) => (
-                      <span className="badge neutral" key={entry}>
-                        {entry}
-                      </span>
-                    ))
-                  ) : (
-                    <p className="muted">No duplicates after first occurrence.</p>
-                  )}
-                </div>
-              </article>
-            </section>
+                </section>
 
-            <section className="panel">
-              <div className="panel-header">
-                <div>
-                  <p className="eyebrow">Hierarchies</p>
-                  <h2>{result.hierarchies.length} groups</h2>
-                </div>
-              </div>
-              <div className="hierarchy-grid">
-                {result.hierarchies.map((hierarchy, index) => (
-                  <HierarchyCard
-                    key={`${hierarchy.root}-${index}`}
-                    hierarchy={hierarchy}
-                  />
-                ))}
-              </div>
-            </section>
+                <div className="split-grid">
+                  <section className="list-card">
+                    <div className="list-card-header">
+                      <span className="list-icon danger">!</span>
+                      <span>Invalid Entries</span>
+                    </div>
+                    <div className="list-body">
+                      {result.invalid_entries.length > 0 ? (
+                        result.invalid_entries.map((entry, index) => (
+                          <div className="list-row" key={`${entry}-${index}`}>
+                            {entry === "" ? "(empty string)" : entry}
+                          </div>
+                        ))
+                      ) : (
+                        <div className="empty-row">No invalid entries detected.</div>
+                      )}
+                    </div>
+                  </section>
 
-            <section className="panel">
-              <div className="panel-header">
-                <div>
-                  <p className="eyebrow">Raw Response</p>
-                  <h2>Pretty JSON</h2>
+                  <section className="list-card">
+                    <div className="list-card-header">
+                      <span className="list-icon neutral">=</span>
+                      <span>Duplicate Edges</span>
+                    </div>
+                    <div className="list-body">
+                      {result.duplicate_edges.length > 0 ? (
+                        result.duplicate_edges.map((entry) => (
+                          <div className="list-row" key={entry}>
+                            {entry}
+                          </div>
+                        ))
+                      ) : (
+                        <div className="empty-row">
+                          No duplicates after first occurrence.
+                        </div>
+                      )}
+                    </div>
+                  </section>
                 </div>
-              </div>
-              <pre className="json-block">
-                {JSON.stringify(result, null, 2)}
-              </pre>
-            </section>
-          </>
-        ) : null}
+
+                <section className="json-card">
+                  <div className="json-header">
+                    <h2>Raw JSON Response</h2>
+                  </div>
+                  <pre className="json-block">
+                    {JSON.stringify(result, null, 2)}
+                  </pre>
+                </section>
+              </>
+            ) : (
+              <section className="placeholder-card">
+                <h2>No Response Yet</h2>
+                <p className="subtle-text">
+                  Enter your backend URL and edge data, then submit the form to
+                  view the processed response here.
+                </p>
+              </section>
+            )}
+          </div>
+        </div>
       </main>
     </div>
   );
