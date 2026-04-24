@@ -157,7 +157,7 @@ export default function App() {
                 </span>
               </div>
               <button type="submit" disabled={loading}>
-                {loading ? "Processing..." : "Submit to /bfhl"}
+                {loading ? "Processing..." : "Submit"}
               </button>
             </div>
           </form>
