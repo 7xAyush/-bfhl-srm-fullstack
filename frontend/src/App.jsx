@@ -10,7 +10,6 @@ Y->Z
 Z->X
 G->H
 G->H
-G->I
 hello`;
 
 const DEFAULT_BASE_URL = "http://localhost:3000";
